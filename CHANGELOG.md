@@ -2,6 +2,10 @@
 
 [Deutsch](#deutsch)
 
+## 1.9.2 (2026-12-28)
+
+- **Fixed (Mac):** the cards left a wide gap to the right edge of the panel. Windows and Linux are unchanged.
+
 ## 1.9.1 (2026-12-28)
 
 - **Fixed:** an agent that ended while the plugin was reloading stayed "at work" in the panel for ever, and the tone at the end of a task stayed silent. The panel now checks its list against the agents that really run, after each reload and with each new task.
@@ -16,6 +20,10 @@
 ---
 
 ## Deutsch
+
+### 1.9.2 (28.12.2026)
+
+- **Behoben (Mac):** Zwischen den Karten und dem rechten Rand des Panels blieb eine breite Lücke. Unter Windows und Linux ändert sich nichts.
 
 ### 1.9.1 (28.12.2026)
 

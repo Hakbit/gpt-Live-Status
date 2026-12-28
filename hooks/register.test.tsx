@@ -825,3 +825,11 @@ test('an agent that ended unheard while the plugin reloaded is not shown at work
   await ($ as any).turn.start({ text: 'Weiter', turnId: 't2' })
   expect(await shown($, 'desktop')).toContain('Alpha suchen')
 })
+
+test('the cards are as wide as the pane of the Mac app', async ($, on) => {
+  engine(on)
+  on('session.info', () => ({ value: { platform: 'macos' } }) as any)
+  await $.session.start({ cwd: '/game', surface: 'desktop', isInteractive: true })
+  // 45 columns of 9 pixels, less 2.
+  expect(await shown($, 'desktop')).toContain('"width":403')
+})

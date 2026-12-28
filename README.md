@@ -22,11 +22,9 @@ claude plugin install live-status --marketplace kromminga15-prog/Claude-Live-Sta
 
 In the desktop app: **+** next to the prompt box → **Plugins** → **Add marketplace** → `kromminga15-prog/Claude-Live-Status` → **Add plugin**.
 
-## What's new in 1.9.1
+## What's new in 1.9.2
 
-- Agents no longer stay "at work" in the panel when they end during a reload.
-- The road map file is looked for less often.
-- Since 1.9.0 the file tree ("Files" pane) is gone.
+- On a Mac the cards now use the full width of the panel. Windows and Linux are unchanged.
 
 All changes: [CHANGELOG](CHANGELOG.md).
 

@@ -642,7 +642,9 @@ export const register: Register = (on, options) => {
 
     if (e.surface === 'desktop' && 'Svg' in ui) {
       const { Svg } = ui
-      const W = Math.max(240, Math.min(720, (e.props.bodyColumns || 40) * 8 - 8))
+      // A column of the pane is about 9 pixels wide in the Mac app; elsewhere 8 fits.
+      const isMac = (await $.session.info().catch(() => undefined))?.platform === 'macos'
+      const W = Math.max(240, Math.min(720, (e.props.bodyColumns || 40) * (isMac ? 9 : 8) - (isMac ? 2 : 8)))
       const words = W - FIGURE_W
       const picture = await photoNow($)
       const isLoud = await chimesOn($)

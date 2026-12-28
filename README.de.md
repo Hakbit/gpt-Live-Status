@@ -22,11 +22,9 @@ claude plugin install live-status --marketplace kromminga15-prog/Claude-Live-Sta
 
 In der Desktop-App: **+** neben dem Eingabefeld → **Plugins** → **Add marketplace** → `kromminga15-prog/Claude-Live-Status` → **Add plugin**.
 
-## Neu in 1.9.1
+## Neu in 1.9.2
 
-- Agenten bleiben im Panel nicht mehr „aktiv“ stehen, wenn sie während des Neuladens fertig werden.
-- Die Fahrplan-Datei wird seltener gesucht.
-- Seit 1.9.0 ist der Dateibaum (Reiter „Files“) nicht mehr dabei.
+- Auf dem Mac nutzen die Karten jetzt die ganze Breite des Panels. Unter Windows und Linux ändert sich nichts.
 
 Alle Änderungen: [CHANGELOG](CHANGELOG.md#deutsch).
 
