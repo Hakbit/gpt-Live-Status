@@ -27,7 +27,7 @@ In der Desktop-App: **+** neben dem Eingabefeld → **Plugins** → **Add market
 **Das Plugin hat jetzt volle Mac-Unterstützung.**
 
 - Projektbilder gibt es jetzt auch auf dem Mac.
-- Auf dem Mac nutzen die Karten die ganze Breite des Panels, egal wie breit. Unter Windows und Linux ändert sich nichts.
+- Auf dem Mac nutzen die Karten die ganze Breite des Panels, egal wie breit.
 - Unter Windows passen die Karten jetzt bei jeder Breite ins Panel, mit schmalen, gleich breiten Rändern.
 
 Alle Änderungen: [CHANGELOG](CHANGELOG.md#deutsch).

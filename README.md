@@ -27,7 +27,7 @@ In the desktop app: **+** next to the prompt box → **Plugins** → **Add marke
 **The plugin now has full Mac support.**
 
 - Project pictures now show on a Mac too.
-- On a Mac the cards use the full width of the panel, however wide. Windows and Linux are unchanged.
+- On a Mac the cards use the full width of the panel, however wide.
 - On Windows the cards now fit the panel at any width, with narrow, even margins.
 
 All changes: [CHANGELOG](CHANGELOG.md).
