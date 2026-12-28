@@ -2,6 +2,12 @@
 
 [Deutsch](#deutsch)
 
+## 1.10.1 (2026-12-28)
+
+- **Fixed (Windows):** the cards now fit the panel at any width. They were a little too wide, so that text could be cut off at the right, and on a very wide panel they stopped at 720 pixels.
+- **Better (Windows):** the margins at the left and the right of the cards are now narrow and equally wide, and the small arrows stand on the card.
+- Mac and Linux are unchanged.
+
 ## 1.10.0 (2026-12-28)
 
 The plugin now has full Mac support.
@@ -28,6 +34,12 @@ The plugin now has full Mac support.
 ---
 
 ## Deutsch
+
+### 1.10.1 (28.12.2026)
+
+- **Behoben (Windows):** Die Karten passen jetzt bei jeder Breite ins Panel. Sie waren etwas zu breit, dadurch konnte rechts Text abgeschnitten werden, und bei sehr breitem Panel blieben sie bei 720 Pixeln stehen.
+- **Verbessert (Windows):** Der Rand links und rechts der Karten ist jetzt schmal und gleich breit, und die kleinen Pfeile stehen auf der Karte.
+- Unter Mac und Linux ändert sich nichts.
 
 ### 1.10.0 (28.12.2026)
 

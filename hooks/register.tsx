@@ -65,6 +65,12 @@ const AUTOMATIC = [
   'task-notification', 'scheduled-trigger', 'peer', 'peer-send-message', 'coordinator', 'observer', 'observer-activity', 'auto-continuation', 'plugin',
 ]
 
+// On Windows the app keeps 16 pixels free at the left of the panel and 26 at the right, where its scroll bar shows. The
+// cards reach this far into both, and stand in the middle: 12 pixels are left at either side, clear of the scroll bar.
+const COLUMN = 7.55
+const INTO_LEFT = 4
+const INTO_RIGHT = 14
+
 // The tools that change no file: after one of these the road map is still the same.
 const ONLY_READS = /^(Read|Grep|Glob|LSP|ToolSearch|WebFetch|WebSearch|AskUserQuestion)$/
 
@@ -642,9 +648,13 @@ export const register: Register = (on, options) => {
 
     if (e.surface === 'desktop' && 'Svg' in ui) {
       const { Svg } = ui
-      // A column of the pane is about 9 pixels wide in the Mac app; elsewhere 8 fits.
-      const isMac = (await $.session.info().catch(() => undefined))?.platform === 'macos'
-      const W = Math.max(240, Math.min(isMac ? 1600 : 720, (e.props.bodyColumns || 40) * (isMac ? 9 : 8) - (isMac ? 2 : 8)))
+      // How wide a column of the pane is depends on the system's font: about 9 pixels on a Mac, a little over 7.5 on Windows
+      // (measured: 51 columns are 388 pixels, 65 are 493). Drawn too wide, a card is made smaller or cut off at the right.
+      // Where the system is another or not known, 8 is a guess.
+      const { platform } = (await $.session.info().catch(() => undefined)) ?? {}
+      const isWindows = platform === 'windows'
+      const columns = e.props.bodyColumns || 40
+      const W = Math.max(240, platform === 'macos' ? Math.min(1600, columns * 9 - 2) : isWindows ? Math.min(1600, Math.floor(columns * COLUMN) + INTO_LEFT + INTO_RIGHT) : Math.min(720, columns * 8 - 8))
       const words = W - FIGURE_W
       const picture = await photoNow($)
       const isLoud = await chimesOn($)
@@ -869,7 +879,7 @@ export const register: Register = (on, options) => {
       const labelOf = (id: CardId, by: 1 | -1): string => `${names[id]}: ${by < 0 ? tr('move up', 'nach oben') : tr('move down', 'nach unten')}`
 
       return (
-        <Box flexDirection="column" gap="sm">
+        <Box flexDirection="column" gap="sm" {...(isWindows ? { alignItems: 'center' as const, marginLeft: -INTO_LEFT / COLUMN, marginRight: -INTO_RIGHT / COLUMN } : {})}>
           {ids.map((id, i) => (
             <Box key={`card-${id}`} flexDirection="column">
               {cards[id]?.draw()}

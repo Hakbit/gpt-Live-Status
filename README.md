@@ -22,12 +22,13 @@ claude plugin install live-status --marketplace kromminga15-prog/Claude-Live-Sta
 
 In the desktop app: **+** next to the prompt box → **Plugins** → **Add marketplace** → `kromminga15-prog/Claude-Live-Status` → **Add plugin**.
 
-## What's new in 1.10.0
+## What's new in 1.10.1
 
 **The plugin now has full Mac support.**
 
 - Project pictures now show on a Mac too.
 - On a Mac the cards use the full width of the panel, however wide. Windows and Linux are unchanged.
+- On Windows the cards now fit the panel at any width, with narrow, even margins.
 
 All changes: [CHANGELOG](CHANGELOG.md).
 

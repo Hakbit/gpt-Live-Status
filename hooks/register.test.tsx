@@ -518,7 +518,8 @@ test('the whole panel fits its height: the picture and the road map share what t
 
   // Room enough: the picture is whole, and each step of the next stretch has its line.
   const tall = await draw(80)
-  expect(tall.photo).toBe(198)
+  // 357 pixels wide, 16:9.
+  expect(tall.photo).toBe(201)
   expect(tall.text).toContain('data:image/jpeg;base64,/9j/AAAA')
   expect(tall.text).toContain('>Gangarten<')
   expect(tall.text).toContain('Schritt 9')
@@ -532,7 +533,8 @@ test('the whole panel fits its height: the picture and the road map share what t
   for (const rows of [60, 56, 52, 48, 44, 40]) {
     const { height, photo, text } = await draw(rows)
     expect(height).toBeLessThan(rows * 18 + 1)
-    expect(photo).toBeGreaterThan(118)
+    // Never less than three fifths of its height.
+    expect(photo).toBeGreaterThanOrEqual(120)
     for (const x of ['Pferd', 'Build', 'Schritt 1']) expect(text).toContain(x)
   }
   expect((await draw(40)).text).toContain('weitere offen')
@@ -544,7 +546,7 @@ test('the whole panel fits its height: the picture and the road map share what t
   await ui.press({ key: 'photo-older' })
   await ui.unmount()
   const older = await draw(90)
-  expect(older.photo).toBe(220)
+  expect(older.photo).toBe(223)
   expect(older.text).toContain('data:image/png;base64,iVBORAAA')
 })
 
@@ -826,13 +828,20 @@ test('an agent that ended unheard while the plugin reloaded is not shown at work
   expect(await shown($, 'desktop')).toContain('Alpha suchen')
 })
 
-test('the cards are as wide as the pane of the Mac app', async ($, on) => {
-  engine(on)
-  on('session.info', () => ({ value: { platform: 'macos' } }) as any)
-  await $.session.start({ cwd: '/game', surface: 'desktop', isInteractive: true })
-  // 45 columns of 9 pixels, less 2.
-  expect(await shown($, 'desktop')).toContain('"width":403')
-})
+for (const [platform, narrow, wide] of [['macos', 403, 1078], ['windows', 357, 924]] as const)
+  test(`the cards are as wide as the pane of the app (${platform})`, async ($, on) => {
+    engine(on)
+    on('session.info', () => ({ value: { platform } }) as any)
+    await $.session.start({ cwd: '/game', surface: 'desktop', isInteractive: true })
+    // 45 columns, and a wide pane of 120: it is filled as well.
+    const tree = await shown($, 'desktop')
+    expect(tree).toContain(`"width":${narrow}`)
+    // On Windows the cards stand in the middle, so that both margins are the same.
+    expect(tree.includes('"alignItems":"center","marginLeft":-')).toBe(platform === 'windows')
+    const ui = await ($ as any).ui.mount({ ...PANE, props: { ...PANE.props, bodyColumns: 120 }, surface: 'desktop' })
+    expect(JSON.stringify(await ui.drawn())).toContain(`"width":${wide}`)
+    await ui.unmount()
+  })
 
 test('on a Mac the pictures are looked for by the shell script, and a wide pane is filled', async ($, on) => {
   engine(on)
