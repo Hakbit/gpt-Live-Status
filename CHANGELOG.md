@@ -4,8 +4,10 @@
 
 ## 1.11.0 (2026-12-28)
 
-- **Changed (Mac):** the picture card now shows in every project, also without git or Unreal; where there is no picture it says so. The home folder itself is not searched.
-- Windows and Linux are unchanged.
+- **Changed (Windows and Mac):** the picture card now shows in every project, also without git or Unreal; where there is no picture it says so. The home folder itself and whole drives are not searched.
+- **Fixed:** after a change to a folder without pictures, those of the folder before no longer stay.
+- **Better (Mac):** a large folder is looked through less often.
+- Linux is unchanged.
 
 ## 1.10.1 (2026-12-28)
 
@@ -42,8 +44,10 @@ The plugin now has full Mac support.
 
 ### 1.11.0 (28.12.2026)
 
-- **Geändert (Mac):** Die Bildkarte erscheint jetzt in jedem Projekt, auch ohne Git oder Unreal; gibt es kein Bild, steht das dort. Der Benutzerordner selbst wird nicht durchsucht.
-- Unter Windows und Linux ändert sich nichts.
+- **Geändert (Windows und Mac):** Die Bildkarte erscheint jetzt in jedem Projekt, auch ohne Git oder Unreal; gibt es kein Bild, steht das dort. Der Benutzerordner selbst und ganze Laufwerke werden nicht durchsucht.
+- **Behoben:** Nach einem Wechsel in einen Ordner ohne Bilder bleiben die des vorigen Ordners nicht mehr stehen.
+- **Besser (Mac):** Ein großer Ordner wird seltener durchsucht.
+- Unter Linux ändert sich nichts.
 
 ### 1.10.1 (28.12.2026)
 

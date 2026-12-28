@@ -24,6 +24,7 @@ trap 'exit 0' INT TERM HUP PIPE
 renice 10 $$ >/dev/null 2>&1
 
 typeset -A sent material
+typeset -F SECONDS
 told=''
 parent=$PPID
 
@@ -54,6 +55,7 @@ read_small() {
 }
 
 while true; do
+  began=$SECONDS
   list=()
   fresh=0
   # Newest first. Links are not followed.
@@ -91,5 +93,12 @@ while true; do
   fi
   [[ -n $once ]] && break
   kill -0 $parent 2>/dev/null || break
-  if (( fresh >= 4 )); then sleep 1; else sleep $every; fi
+  # A large folder is looked through less often: the search is to take a tenth of the time at most.
+  integer pause=$(( (SECONDS - began) * 10 ))
+  (( pause > 120 )) && pause=120
+  (( pause < every )) && pause=$every
+  (( fresh >= 4 )) && pause=1
+  # Waited for, so that the panel's end is heard at once.
+  sleep $pause >/dev/null 2>&1 &
+  wait $!
 done

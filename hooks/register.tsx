@@ -707,8 +707,8 @@ export const register: Register = (on, options) => {
       const tellings: Telling[] = isAll ? ['all'] : ['list', 'flow', 'none', 'bare']
       const ways = way ? tellings.map(telling => wayCard(W, way, telling)) : []
       const full = picture ? heightOf(picture, W) : 0
-      // On a Mac the picture's card always stands, with a word where there is none.
-      const isEmpty = !picture && platform === 'macos'
+      // On a Mac and on Windows the picture's card always stands, with a word where there is none.
+      const isEmpty = !picture && (platform === 'macos' || isWindows)
       const rows = (isFolded ? 1 : 0) + behind.length
       const isNoted = crew.some(d => d.id === chosen) || behind.some(x => x.agentId !== undefined && x.agentId === chosen)
       const noted = isNoted ? noteOf(chosen, { up: true, down: true }) : null

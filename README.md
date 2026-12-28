@@ -24,7 +24,7 @@ In the desktop app: **+** next to the prompt box → **Plugins** → **Add marke
 
 ## What's new in 1.11.0
 
-- On a Mac the picture card shows in every project, also without git or Unreal.
+- On Windows and on a Mac the picture card shows in every project, also without git or Unreal.
 
 All changes: [CHANGELOG](CHANGELOG.md).
 
@@ -82,7 +82,7 @@ Put a file `docs/roadmap.json` into your project. The panel follows it as it cha
 ## Good to know
 
 - It runs in the **desktop app on Windows and on a Mac**, with full support for both. Elsewhere the panel may look different; terminals and other surfaces show the same content as text, without the arrows for the order.
-- **Project pictures** are found on Windows in a folder with a git repository or an Unreal project, and on a Mac in every folder but your home folder. A small script that runs along (PowerShell on Windows, zsh on a Mac) looks for them in your project folder. The pictures stay on your computer.
+- **Project pictures** are found on Windows and on a Mac in every folder but your home folder and whole drives. A small script that runs along (PowerShell on Windows, zsh on a Mac) looks for them in your project folder. The pictures stay on your computer.
 - **Agents are asked to report.** The plugin adds a short note to each subagent's task, asking for a progress line and optional suggestions. That is where the percentages come from, and it costs a few extra tokens for each agent.
 - The time left is an estimate.
 

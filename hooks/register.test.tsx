@@ -877,3 +877,26 @@ test('on a Mac the picture card stands without a picture, and the home folder is
   expect(await shown($, 'desktop')).toMatch(/No picture found yet|Noch kein Bild gefunden/)
   expect(started).toBe(0)
 })
+
+test('on Windows every folder is searched, but not the home folder or a whole drive', async ($, on) => {
+  engine(on)
+  let cwd = 'D:\\Notes'
+  on('session.cwd', () => ({ value: cwd }))
+  on('session.info', () => ({ value: { platform: 'windows' } }) as any)
+  on('env.get', () => ({ value: 'C:\\Users\\Me' }))
+  on('process.hookEnv', () => ({ value: { CLAUDE_PLUGIN_ROOT: 'C:/mod' } }))
+  on('tool.call', () => ({ result: {} }))
+  const roots: string[] = []
+  on('process.spawn', async function* (_: unknown, e: any) {
+    roots.push(JSON.stringify(e))
+    return { value: { code: 0, signal: null } }
+  } as any)
+  await $.session.start({ cwd, surface: 'desktop', isInteractive: true })
+  expect(await shown($, 'desktop')).toMatch(/No picture found yet|Noch kein Bild gefunden/)
+  expect(roots.length).toBe(1)
+  for (const no of ['c:/users/me/', 'C:\\Users', 'D:\\']) {
+    cwd = no
+    await $.tool.call({ tool: 'Bash', command: 'ls' })
+  }
+  expect(roots.length).toBe(1)
+})

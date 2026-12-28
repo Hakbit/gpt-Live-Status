@@ -85,17 +85,14 @@ export async function openPhoto($: EngineInterface, path: string): Promise<void>
   if (!isOpen) $.ui.toast(tr('The picture cannot be opened. The file may be gone.', 'Das Bild lässt sich nicht öffnen. Vielleicht gibt es die Datei nicht mehr.'))
 }
 
-// A folder that is a project: elsewhere, such as the home folder, the search would go through everything.
-async function isProject($: EngineInterface, root: string): Promise<boolean> {
-  if (await $.fs.exists(`${root}/.git`)) return true
-  return (await $.fs.list(root)).some(x => x.name.endsWith('.uproject'))
-}
-
-// On a Mac every folder counts, but for the home folder and those around it: there the search would go through everything.
-async function isSearchable($: EngineInterface, root: string): Promise<boolean> {
-  const bare = (p: string): string => p.replace(/\/+$/, '')
-  const home = bare((await $.env.get('HOME')) ?? '')
-  return home !== '' && !`${home}/`.startsWith(`${bare(root)}/`)
+// Every folder counts, but for the home folder, those around it and a drive as a whole: there the search would go through
+// everything.
+async function isSearchable($: EngineInterface, root: string, os: 'darwin' | 'win32'): Promise<boolean> {
+  // Windows takes either slash and does not tell capitals apart.
+  const bare = (p: string): string => (os === 'win32' ? p.replace(/\\/g, '/').toLowerCase() : p).replace(/\/+$/, '')
+  const home = bare((os === 'win32' ? await $.env.get('USERPROFILE') : await $.env.get('HOME')) ?? '')
+  const at = bare(root)
+  return home !== '' && !/^([a-z]:)?$/i.test(at) && !`${home}/`.startsWith(`${at}/`)
 }
 
 export const EMPTY_H = 62
@@ -113,10 +110,14 @@ export async function watchPhotos($: EngineInterface): Promise<void> {
   try {
     const root = await $.session.cwd()
     if (watcher?.root === root) return
-    watcher?.stop()
-    watcher = null
+    if (watcher) {
+      watcher.stop()
+      watcher = null
+      // The pictures of the folder left behind go; a folder without any says nothing of its own.
+      await list($, [])
+    }
     const os = await osName($)
-    if (os === 'linux' || !(await (os === 'darwin' ? isSearchable($, root) : isProject($, root)))) return
+    if (os === 'linux' || !(await isSearchable($, root, os))) return
     const { CLAUDE_PLUGIN_ROOT: home } = await $.process.hookEnv()
     if (!home || watcher) return
     const argv = os === 'darwin'
