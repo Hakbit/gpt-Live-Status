@@ -833,3 +833,23 @@ test('the cards are as wide as the pane of the Mac app', async ($, on) => {
   // 45 columns of 9 pixels, less 2.
   expect(await shown($, 'desktop')).toContain('"width":403')
 })
+
+test('on a Mac the pictures are looked for by the shell script, and a wide pane is filled', async ($, on) => {
+  engine(on)
+  on('session.cwd', () => ({ value: '/game' }))
+  on('session.info', () => ({ value: { platform: 'macos' } }) as any)
+  on('fs.exists', () => ({ value: true }))
+  on('process.hookEnv', () => ({ value: { CLAUDE_PLUGIN_ROOT: '/mod' } }))
+  let started = ''
+  on('process.spawn', async function* (_: unknown, e: any) {
+    started = JSON.stringify(e)
+    return { value: { code: 0, signal: null } }
+  } as any)
+  await $.session.start({ cwd: '/game', surface: 'desktop', isInteractive: true })
+  expect(started).toContain('/bin/zsh')
+  expect(started).toContain('/mod/hooks/photo.sh')
+  const ui = await ($ as any).ui.mount({ ...PANE, props: { ...PANE.props, bodyColumns: 120 }, surface: 'desktop' })
+  // 120 columns of 9 pixels, less 2.
+  expect(JSON.stringify(await ui.drawn())).toContain('"width":1078')
+  await ui.unmount()
+})

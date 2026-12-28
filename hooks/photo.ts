@@ -1,5 +1,5 @@
 // The newest pictures of the project, the very newest always in the panel. A small child process (photo.ps1) looks for
-// them every few seconds and hands them over made small; their bytes stay here, and the state holds only what they are.
+// them every few seconds (on a Mac photo.sh) and hands them over made small; their bytes stay here, and the state holds only what they are.
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface } from 'claude-code'
 
@@ -97,12 +97,14 @@ export async function watchPhotos($: EngineInterface): Promise<void> {
     if (watcher?.root === root) return
     watcher?.stop()
     watcher = null
-    if ((await osName($)) !== 'win32' || !(await isProject($, root))) return
+    const os = await osName($)
+    if (os === 'linux' || !(await isProject($, root))) return
     const { CLAUDE_PLUGIN_ROOT: home } = await $.process.hookEnv()
     if (!home || watcher) return
-    const stream = $.process.spawn({
-      argv: ['powershell.exe', '-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', `${home}/hooks/photo.ps1`, '-Root', root],
-    })
+    const argv = os === 'darwin'
+      ? ['/bin/zsh', '-f', `${home}/hooks/photo.sh`, root]
+      : ['powershell.exe', '-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', `${home}/hooks/photo.ps1`, '-Root', root]
+    const stream = $.process.spawn({ argv })
     const own = { root, stop: () => stopStream(stream) }
     watcher = own
     let rest = ''

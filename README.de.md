@@ -22,9 +22,10 @@ claude plugin install live-status --marketplace kromminga15-prog/Claude-Live-Sta
 
 In der Desktop-App: **+** neben dem Eingabefeld → **Plugins** → **Add marketplace** → `kromminga15-prog/Claude-Live-Status` → **Add plugin**.
 
-## Neu in 1.9.2
+## Neu in 1.10.0
 
-- Auf dem Mac nutzen die Karten jetzt die ganze Breite des Panels. Unter Windows und Linux ändert sich nichts.
+- Projektbilder gibt es jetzt auch auf dem Mac.
+- Auf dem Mac nutzen die Karten die ganze Breite des Panels, egal wie breit. Unter Windows und Linux ändert sich nichts.
 
 Alle Änderungen: [CHANGELOG](CHANGELOG.md#deutsch).
 
@@ -63,7 +64,7 @@ Leg eine Datei `docs/roadmap.json` in dein Projekt, das Beispiel steht in der [e
 ## Gut zu wissen
 
 - Gebaut und ausprobiert ist es in der **Desktop-App unter Windows**. Anderswo kann das Panel anders aussehen; Terminal und andere Oberflächen zeigen denselben Inhalt als Text, ohne die Pfeile für die Reihenfolge.
-- **Projektbilder** findet es nur unter Windows, in einem Ordner mit Git-Repository oder Unreal-Projekt. Ein mitlaufendes PowerShell-Skript sucht sie in deinem Projektordner. Die Bilder bleiben auf deinem Rechner.
+- **Projektbilder** findet es unter Windows und auf dem Mac, in einem Ordner mit Git-Repository oder Unreal-Projekt. Ein mitlaufendes Skript (PowerShell unter Windows, zsh auf dem Mac) sucht sie in deinem Projektordner. Die Bilder bleiben auf deinem Rechner.
 - **Agenten werden um Auskunft gebeten.** Das Plugin hängt an jeden Auftrag eines Unteragenten eine kurze Notiz mit der Bitte um eine Fortschrittszeile und mögliche Vorschläge. Daher kommen die Prozente, und das kostet je Agent ein paar zusätzliche Tokens.
 - Die Restzeit ist eine Schätzung.
 

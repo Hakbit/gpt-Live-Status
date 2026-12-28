@@ -2,6 +2,12 @@
 
 [Deutsch](#deutsch)
 
+## 1.10.0 (2026-12-28)
+
+- **New (Mac):** project pictures now show on a Mac too.
+- **Fixed (Mac):** on a very wide panel the cards no longer stop at 720 pixels.
+- Windows and Linux are unchanged.
+
 ## 1.9.2 (2026-12-28)
 
 - **Fixed (Mac):** the cards left a wide gap to the right edge of the panel. Windows and Linux are unchanged.
@@ -20,6 +26,12 @@
 ---
 
 ## Deutsch
+
+### 1.10.0 (28.12.2026)
+
+- **Neu (Mac):** Projektbilder gibt es jetzt auch auf dem Mac.
+- **Behoben (Mac):** Bei sehr breitem Panel bleiben die Karten nicht mehr bei 720 Pixeln stehen.
+- Unter Windows und Linux ändert sich nichts.
 
 ### 1.9.2 (28.12.2026)
 
