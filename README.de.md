@@ -28,7 +28,14 @@ In der Desktop-App: **+** neben dem Eingabefeld → **Plugins** → **Add market
 - Die Fahrplan-Datei wird seltener gesucht.
 - Seit 1.9.0 ist der Dateibaum (Reiter „Files“) nicht mehr dabei.
 
-Alle Änderungen: [CHANGELOG](CHANGELOG.md#deutsch). Aktualisieren: `claude plugin update live-status@claude-live-status`
+Alle Änderungen: [CHANGELOG](CHANGELOG.md#deutsch).
+
+Zum Aktualisieren beide Befehle ausführen, danach Claude Code neu starten:
+
+```
+claude plugin marketplace update claude-live-status
+claude plugin update live-status@claude-live-status
+```
 
 ## Was das Panel zeigt
 

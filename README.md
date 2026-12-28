@@ -28,7 +28,14 @@ In the desktop app: **+** next to the prompt box → **Plugins** → **Add marke
 - The road map file is looked for less often.
 - Since 1.9.0 the file tree ("Files" pane) is gone.
 
-All changes: [CHANGELOG](CHANGELOG.md). To update: `claude plugin update live-status@claude-live-status`
+All changes: [CHANGELOG](CHANGELOG.md).
+
+To update, run both commands, then restart Claude Code:
+
+```
+claude plugin marketplace update claude-live-status
+claude plugin update live-status@claude-live-status
+```
 
 ## What the panel shows
 
