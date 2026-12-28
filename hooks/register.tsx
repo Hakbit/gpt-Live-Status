@@ -15,7 +15,7 @@ import { chooseLanguage, loadLanguage, percentText, tr } from './lang'
 import { apart } from './parts'
 import { BELL_W, QUICK, bellSvg, chime, chimesOn, loadChimes, toggleChimes } from './chime'
 import { GAP, roomOf, shareOut } from './layout'
-import { ARROW_W, arrowSvg, heightOf, leaf, openPhoto, photoNow, photoSvg, watchPhotos } from './photo'
+import { ARROW_W, EMPTY_H, arrowSvg, emptySvg, heightOf, leaf, openPhoto, photoNow, photoSvg, watchPhotos } from './photo'
 import { SHIFT_W, arranged, loadOrder, resetOrder, shift, shiftArrows } from './order'
 import type { Telling } from './roadmap'
 import { ASK_H, acceptText, askSvg, isWayWide, readRoadmap, roadmapNow, roadmapView, waitingIn, wayAlt, wayCard, widenWay } from './roadmap'
@@ -707,12 +707,14 @@ export const register: Register = (on, options) => {
       const tellings: Telling[] = isAll ? ['all'] : ['list', 'flow', 'none', 'bare']
       const ways = way ? tellings.map(telling => wayCard(W, way, telling)) : []
       const full = picture ? heightOf(picture, W) : 0
+      // On a Mac the picture's card always stands, with a word where there is none.
+      const isEmpty = !picture && platform === 'macos'
       const rows = (isFolded ? 1 : 0) + behind.length
       const isNoted = crew.some(d => d.id === chosen) || behind.some(x => x.agentId !== undefined && x.agentId === chosen)
       const noted = isNoted ? noteOf(chosen, { up: true, down: true }) : null
       const agentsHeight = HEAD_H + tallyHeight(work.bar, countBelow) + rows * ITEM_H + crew.length * ROW_H + FOOT_H + (noted ? noted.height + (noted.isMain ? 0 : PILL_H) : 0)
       const ideasHeight = offered.length ? HEAD_H + offered.reduce((n, x) => n + x.height, 0) + PILL_H + FOOT_H : 0
-      const heights = [limitsHeight(limits, forecast), asks ? ASK_H : 0, agentsHeight, ideasHeight].filter(h => h > 0)
+      const heights = [limitsHeight(limits, forecast), asks ? ASK_H : 0, agentsHeight, ideasHeight, isEmpty ? EMPTY_H : 0].filter(h => h > 0)
       const others = heights.reduce((n, h) => n + h, 0) + GAP * (heights.length - 1 + (picture ? 1 : 0) + (way ? 1 : 0))
       const least = Math.round(full * 0.6) + (ways.at(-1)?.height ?? 0)
       // Of a long plan the next steps show, as many as there is room for, two in any case; the rest is one line.
@@ -833,7 +835,7 @@ export const register: Register = (on, options) => {
             </Box>
           ),
         } : null,
-        photo: picture && {
+        photo: !picture ? (isEmpty ? { height: EMPTY_H, draw: () => <Svg source={emptySvg(W)} alt={tr('Project picture: none found yet', 'Projektbild: noch keines gefunden')} width={W} height={EMPTY_H} /> } : null) : {
           height: share.picture,
           draw: () => (
             <Box flexDirection="column">

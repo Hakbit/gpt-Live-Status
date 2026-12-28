@@ -847,7 +847,7 @@ test('on a Mac the pictures are looked for by the shell script, and a wide pane 
   engine(on)
   on('session.cwd', () => ({ value: '/game' }))
   on('session.info', () => ({ value: { platform: 'macos' } }) as any)
-  on('fs.exists', () => ({ value: true }))
+  on('env.get', () => ({ value: '/Users/me' }))
   on('process.hookEnv', () => ({ value: { CLAUDE_PLUGIN_ROOT: '/mod' } }))
   let started = ''
   on('process.spawn', async function* (_: unknown, e: any) {
@@ -861,4 +861,19 @@ test('on a Mac the pictures are looked for by the shell script, and a wide pane 
   // 120 columns of 9 pixels, less 2.
   expect(JSON.stringify(await ui.drawn())).toContain('"width":1078')
   await ui.unmount()
+})
+
+test('on a Mac the picture card stands without a picture, and the home folder is not searched', async ($, on) => {
+  engine(on)
+  on('session.cwd', () => ({ value: '/Users/me' }))
+  on('session.info', () => ({ value: { platform: 'macos' } }) as any)
+  on('env.get', () => ({ value: '/Users/me' }))
+  let started = 0
+  on('process.spawn', async function* () {
+    started++
+    return { value: { code: 0, signal: null } }
+  } as any)
+  await $.session.start({ cwd: '/Users/me', surface: 'desktop', isInteractive: true })
+  expect(await shown($, 'desktop')).toMatch(/No picture found yet|Noch kein Bild gefunden/)
+  expect(started).toBe(0)
 })

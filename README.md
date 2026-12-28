@@ -22,13 +22,9 @@ claude plugin install live-status --marketplace kromminga15-prog/Claude-Live-Sta
 
 In the desktop app: **+** next to the prompt box → **Plugins** → **Add marketplace** → `kromminga15-prog/Claude-Live-Status` → **Add plugin**.
 
-## What's new in 1.10.1
+## What's new in 1.11.0
 
-**The plugin now has full Mac support.**
-
-- Project pictures now show on a Mac too.
-- On a Mac the cards use the full width of the panel, however wide.
-- On Windows the cards now fit the panel at any width, with narrow, even margins.
+- On a Mac the picture card shows in every project, also without git or Unreal.
 
 All changes: [CHANGELOG](CHANGELOG.md).
 
@@ -86,7 +82,7 @@ Put a file `docs/roadmap.json` into your project. The panel follows it as it cha
 ## Good to know
 
 - It runs in the **desktop app on Windows and on a Mac**, with full support for both. Elsewhere the panel may look different; terminals and other surfaces show the same content as text, without the arrows for the order.
-- **Project pictures** are found on Windows and on a Mac, in a folder with a git repository or an Unreal project. A small script that runs along (PowerShell on Windows, zsh on a Mac) looks for them in your project folder. The pictures stay on your computer.
+- **Project pictures** are found on Windows in a folder with a git repository or an Unreal project, and on a Mac in every folder but your home folder. A small script that runs along (PowerShell on Windows, zsh on a Mac) looks for them in your project folder. The pictures stay on your computer.
 - **Agents are asked to report.** The plugin adds a short note to each subagent's task, asking for a progress line and optional suggestions. That is where the percentages come from, and it costs a few extra tokens for each agent.
 - The time left is an estimate.
 

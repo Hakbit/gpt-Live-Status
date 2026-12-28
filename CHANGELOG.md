@@ -2,6 +2,11 @@
 
 [Deutsch](#deutsch)
 
+## 1.11.0 (2026-12-28)
+
+- **Changed (Mac):** the picture card now shows in every project, also without git or Unreal; where there is no picture it says so. The home folder itself is not searched.
+- Windows and Linux are unchanged.
+
 ## 1.10.1 (2026-12-28)
 
 - **Fixed (Windows):** the cards now fit the panel at any width. They were a little too wide, so that text could be cut off at the right, and on a very wide panel they stopped at 720 pixels.
@@ -34,6 +39,11 @@ The plugin now has full Mac support.
 ---
 
 ## Deutsch
+
+### 1.11.0 (28.12.2026)
+
+- **Geändert (Mac):** Die Bildkarte erscheint jetzt in jedem Projekt, auch ohne Git oder Unreal; gibt es kein Bild, steht das dort. Der Benutzerordner selbst wird nicht durchsucht.
+- Unter Windows und Linux ändert sich nichts.
 
 ### 1.10.1 (28.12.2026)
 

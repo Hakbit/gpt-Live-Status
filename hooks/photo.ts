@@ -4,6 +4,7 @@ import { atom, read, update } from 'claude-code'
 import type { EngineInterface } from 'claude-code'
 
 import type { Photo } from '../types'
+import { PAD, cardHead, slab, svg, text } from './draw'
 import { tr } from './lang'
 import { openCommand, osName, stopStream } from './system'
 
@@ -90,6 +91,23 @@ async function isProject($: EngineInterface, root: string): Promise<boolean> {
   return (await $.fs.list(root)).some(x => x.name.endsWith('.uproject'))
 }
 
+// On a Mac every folder counts, but for the home folder and those around it: there the search would go through everything.
+async function isSearchable($: EngineInterface, root: string): Promise<boolean> {
+  const bare = (p: string): string => p.replace(/\/+$/, '')
+  const home = bare((await $.env.get('HOME')) ?? '')
+  return home !== '' && !`${home}/`.startsWith(`${bare(root)}/`)
+}
+
+export const EMPTY_H = 62
+/** The card where there is no picture to show. */
+export const emptySvg = (W: number): string =>
+  svg(
+    W,
+    EMPTY_H,
+    {},
+    `${slab(W, EMPTY_H, { top: true, bottom: true })}${cardHead(W - PAD, tr('Project picture', 'Projektbild'), '', '', '')}${text(PAD, 46, tr('No picture found yet', 'Noch kein Bild gefunden'), { size: 12, cls: 's' })}`,
+  )
+
 /** Starts looking in the session's folder; called again, it only acts where the folder changed or the child is gone. */
 export async function watchPhotos($: EngineInterface): Promise<void> {
   try {
@@ -98,7 +116,7 @@ export async function watchPhotos($: EngineInterface): Promise<void> {
     watcher?.stop()
     watcher = null
     const os = await osName($)
-    if (os === 'linux' || !(await isProject($, root))) return
+    if (os === 'linux' || !(await (os === 'darwin' ? isSearchable($, root) : isProject($, root)))) return
     const { CLAUDE_PLUGIN_ROOT: home } = await $.process.hookEnv()
     if (!home || watcher) return
     const argv = os === 'darwin'
