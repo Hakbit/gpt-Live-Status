@@ -22,9 +22,10 @@ claude plugin install live-status --marketplace kromminga15-prog/Claude-Live-Sta
 
 In the desktop app: **+** next to the prompt box → **Plugins** → **Add marketplace** → `kromminga15-prog/Claude-Live-Status` → **Add plugin**.
 
-## What's new in 1.11.0
+## What's new in 1.11.1
 
 - On Windows and on a Mac the picture card shows in every project, also without git or Unreal.
+- On Windows the search for pictures now goes easy on the processor in very large folders too.
 
 All changes: [CHANGELOG](CHANGELOG.md).
 

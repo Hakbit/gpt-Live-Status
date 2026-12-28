@@ -62,6 +62,7 @@ $sent = @{}
 $material = @{}
 $told = ''
 while ($true) {
+    $took = [Diagnostics.Stopwatch]::StartNew()
     $list = @()
     $fresh = 0
     foreach ($file in Find-Pictures) {
@@ -88,5 +89,8 @@ while ($true) {
         foreach ($old in @($sent.Keys)) { if ($list -notcontains $old) { $sent.Remove($old) } }
     }
     if ($Once -or -not $parent -or $parent.HasExited) { break }
-    if ($fresh -ge 4) { Start-Sleep -Seconds 1 } else { Start-Sleep -Seconds $Every }
+    # A large folder is looked through less often: the search is to take a tenth of the time at most.
+    $pause = if ($fresh -ge 4) { 1 } else { [Math]::Max($Every, [Math]::Min(120, $took.Elapsed.TotalSeconds * 10)) }
+    # Waited for, so that the end of the program that started it is heard at once.
+    if ($parent.WaitForExit([int]($pause * 1000))) { break }
 }

@@ -2,6 +2,10 @@
 
 [Deutsch](#deutsch)
 
+## 1.11.1 (2026-12-28)
+
+- **Better (Windows):** a large folder is looked through less often for pictures, as on a Mac, and so takes far less of the processor.
+
 ## 1.11.0 (2026-12-28)
 
 - **Changed (Windows and Mac):** the picture card now shows in every project, also without git or Unreal; where there is no picture it says so. The home folder itself and whole drives are not searched.
@@ -41,6 +45,10 @@ The plugin now has full Mac support.
 ---
 
 ## Deutsch
+
+### 1.11.1 (28.12.2026)
+
+- **Besser (Windows):** Ein großer Ordner wird seltener nach Bildern durchsucht, wie auf dem Mac, und braucht dadurch viel weniger Rechenleistung.
 
 ### 1.11.0 (28.12.2026)
 
