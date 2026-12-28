@@ -1,0 +1,29 @@
+# Changelog
+
+[Deutsch](#deutsch)
+
+## 1.9.1 (2026-12-28)
+
+- **Fixed:** an agent that ended while the plugin was reloading stayed "at work" in the panel for ever, and the tone at the end of a task stayed silent. The panel now checks its list against the agents that really run, after each reload and with each new task.
+- **Fixed:** a tool call that ended unheard no longer counts as running in the next task.
+- **Faster:** the road map file is no longer looked for after calls that only read or search.
+- Tidied up: less duplicate code, no more type warnings, and a new test for the first fix.
+
+## 1.9.0 (2026-12-28)
+
+- **Removed:** the file tree with its "Files" pane, the command `/filetree` and all of its settings. The panel never needed it. If you want it, install [filetree](https://github.com/data-goblin/claude-code-filetree) by Kurt Buhler.
+
+---
+
+## Deutsch
+
+### 1.9.1 (28.12.2026)
+
+- **Behoben:** Ein Agent, der während des Neuladens fertig wurde, blieb im Panel für immer „aktiv“, und der Ton am Ende einer Aufgabe blieb aus. Das Panel gleicht seine Liste jetzt nach jedem Neuladen und bei jeder neuen Aufgabe mit den wirklich laufenden Agenten ab.
+- **Behoben:** Ein Werkzeugaufruf, dessen Ende das Panel nicht mitbekam, zählt in der nächsten Aufgabe nicht mehr als laufend.
+- **Schneller:** Nach Aufrufen, die nur lesen oder suchen, wird nicht mehr nach der Fahrplan-Datei gesucht.
+- Aufgeräumt: weniger doppelter Code, keine Typwarnungen mehr und ein neuer Test für den ersten Fehler.
+
+### 1.9.0 (28.12.2026)
+
+- **Entfernt:** der Dateibaum mit seinem Reiter „Files“, der Befehl `/filetree` und alle seine Einstellungen. Das Panel hat ihn nie gebraucht. Wer ihn möchte, installiert [filetree](https://github.com/data-goblin/claude-code-filetree) von Kurt Buhler.

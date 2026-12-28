@@ -65,6 +65,9 @@ const AUTOMATIC = [
   'task-notification', 'scheduled-trigger', 'peer', 'peer-send-message', 'coordinator', 'observer', 'observer-activity', 'auto-continuation', 'plugin',
 ]
 
+// The tools that change no file: after one of these the road map is still the same.
+const ONLY_READS = /^(Read|Grep|Glob|LSP|ToolSearch|WebFetch|WebSearch|AskUserQuestion)$/
+
 // One clean line: a single control character would make the engine refuse the whole drawing.
 const short = (s: string, max: number): string => {
   const one = [...s.slice(0, max * 8).replace(/[\s\p{Cc}\p{Cf}\p{Cs}\p{Co}\p{Cn}]+/gu, ' ').trim()]
@@ -193,11 +196,11 @@ async function collect($: EngineInterface, agent: Agent, answer: string): Promis
 }
 
 // Puts text in the prompt box, beneath what stands there: the person reads it once more, and sends it.
-async function putInPrompt($: EngineInterface, ask: string, kept: string): Promise<boolean> {
+async function putInPrompt($: EngineInterface, ask: string, note = ''): Promise<boolean> {
   const { text: draft } = await $.prompt.read()
-  if (draft.includes(kept)) return true
+  if (draft.includes(ask)) return true
   const { isFilled } = await $.prompt.fill({ text: draft.trim() ? `\n\n${ask}` : ask, mode: draft.trim() ? 'append' : 'replace' })
-  if (!isFilled) $.ui.toast(tr('The prompt box cannot be reached right now.', 'Das Eingabefeld ist gerade nicht erreichbar.'))
+  if (!isFilled) $.ui.toast(`${tr('The prompt box cannot be reached right now.', 'Das Eingabefeld ist gerade nicht erreichbar.')}${note}`)
   return isFilled
 }
 
@@ -205,16 +208,11 @@ async function putInPrompt($: EngineInterface, ask: string, kept: string): Promi
 async function takePicked($: EngineInterface): Promise<void> {
   const picked = (await read($, suggestions)).filter(s => s.isPicked)
   if (!picked.length) return
-  const { text: draft } = await $.prompt.read()
   const ask =
     picked.length === 1
       ? `${tr('Please carry out this suggestion:', 'Bitte setze diesen Vorschlag um:')} ${picked[0]!.text}`
       : `${tr('Please carry out these suggestions:', 'Bitte setze diese Vorschläge um:')}\n${picked.map(s => `- ${s.text}`).join('\n')}`
-  const { isFilled } = await $.prompt.fill({ text: draft.trim() ? `\n\n${ask}` : ask, mode: draft.trim() ? 'append' : 'replace' })
-  if (!isFilled) {
-    $.ui.toast(tr('The prompt box cannot be reached right now. Your choice stays.', 'Das Eingabefeld ist gerade nicht erreichbar. Deine Auswahl bleibt stehen.'))
-    return
-  }
+  if (!(await putInPrompt($, ask, tr(' Your choice stays.', ' Deine Auswahl bleibt stehen.')))) return
   const taken = new Set(picked.map(s => s.id))
   await update($, suggestions, list => list.filter(s => !taken.has(s.id)))
 }
@@ -232,6 +230,29 @@ async function endApproval($: EngineInterface): Promise<void> {
     const isInTurn = prev.turnStartedAt > 0 && prev.turnEndedAt === undefined
     return { ...prev, phase: !isInTurn ? ('bereit' as const) : isBusy ? ('tool' as const) : ('wartet' as const) }
   })
+}
+
+// How an agent that no longer works ended, by the status the session lists it with.
+const ENDED: Readonly<Record<string, 'fertig' | 'fehler'>> = { completed: 'fertig', idle: 'fertig', failed: 'fehler', killed: 'fehler' }
+
+// Checks the agents shown at work against the session's own list: one can end unheard, such as while this plugin reloads.
+// When it ended is not known, so it is ticked off without a time; one the session no longer knows is not listed any more.
+async function settleAgents($: EngineInterface): Promise<void> {
+  const before = (await read($, agents)).filter(a => a.state === 'läuft')
+  if (!before.length) return
+  const listed = new Map((await $.agent.list()).map(a => [a.id, a.status as string]))
+  const over = new Map(before.filter(a => !listed.has(a.id) || ENDED[listed.get(a.id)!]).map(a => [a.id, a.startedAt]))
+  if (!over.size) return
+  await update($, agents, list =>
+    list.map(a => {
+      // Ended or woken again in the meantime, what was heard of it is newer than the list.
+      if (a.state !== 'läuft' || over.get(a.id) !== a.startedAt) return a
+      const how = ENDED[listed.get(a.id) ?? '']
+      return how ? { ...a, state: how } : { ...a, state: 'fehler' as const, isPast: true as const }
+    }),
+  )
+  const working = new Set((await read($, agents)).filter(a => a.state === 'läuft').map(a => a.id))
+  await update($, calls, list => list.filter(c => c.state !== 'läuft' || c.agentId === undefined || !over.has(c.agentId) || working.has(c.agentId)))
 }
 
 export const register: Register = (on, options) => {
@@ -253,6 +274,7 @@ export const register: Register = (on, options) => {
     void openOnce($)
     void watchPhotos($)
     void readRoadmap($)
+    void settleAgents($).catch(() => undefined)
     await loadChimes($)
     await loadOrder($)
     // A drawn clock runs by itself, one in text needs every second. When nothing runs, once a minute does for the limits.
@@ -320,8 +342,11 @@ export const register: Register = (on, options) => {
       void openOnce($)
       void watchPhotos($)
       void readRoadmap($)
+      void settleAgents($).catch(() => undefined)
       const at = await $.clock.now()
       await update($, now, () => at)
+      // Of the last turn's own calls none still runs: one that seems to ended unheard.
+      await update($, calls, list => (list.some(c => c.state === 'läuft' && c.agentId === undefined) ? list.filter(c => c.state !== 'läuft' || c.agentId !== undefined) : list))
       if (await read($, isNewTask)) {
         await update($, isNewTask, () => false)
         await update($, agents, list => list.map(a => (a.state === 'läuft' ? a : { ...a, isPast: true as const })))
@@ -368,7 +393,7 @@ export const register: Register = (on, options) => {
         seen = phase
         await setPhase($, phase)
       }
-      if (item.value.kind === 'text') said += item.value.text
+      if (!isMain && item.value.kind === 'text') said += item.value.text
       yield item.value
       item = await stream.next()
     }
@@ -422,7 +447,7 @@ export const register: Register = (on, options) => {
       const end = await $.clock.now()
       await update($, calls, list => list.map(c => (c.id === call.id ? { ...c, state, endedAt: end } : c)))
       if (e.agentId === undefined) {
-        await readRoadmap($)
+        if (!ONLY_READS.test(e.tool) && !isBookkeeping(e.tool)) await readRoadmap($)
         const open = (await read($, calls)).some(c => c.state === 'läuft' && c.agentId === undefined)
         await update($, status, prev => ({
           ...prev,
@@ -578,7 +603,7 @@ export const register: Register = (on, options) => {
 
     const way = await roadmapNow($)
     const asks = waitingIn(way)
-    const accept = (x: NonNullable<typeof asks>) => putInPrompt($, acceptText(x), acceptText(x))
+    const accept = (x: NonNullable<typeof asks>) => putInPrompt($, acceptText(x))
     const ideas = await read($, suggestions)
     const picked = ideas.filter(x => x.isPicked).length
     const { Button } = ui

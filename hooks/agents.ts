@@ -171,7 +171,6 @@ const MOST = 8
 /** A tool that runs this long is time for a coffee. */
 export const COFFEE = 20_000
 
-
 export const isBusy = (d: Row): boolean => d.mood !== 'fertig' && d.mood !== 'fehler' && d.mood !== 'schläft'
 
 export const isLingering = (a: Agent, now: number): boolean => a.endedAt !== undefined && now - a.endedAt < LINGER

@@ -83,9 +83,8 @@ export const waitingIn = (r: Roadmap | null): { stretch: Stretch; next?: Stretch
   const at = r ? r.stretches.findIndex(s => s.state === 'abnahme') : -1
   return r && at >= 0 ? { stretch: r.stretches[at]!, next: r.stretches.slice(at + 1).find(s => s.state === 'offen') } : null
 }
-export const acceptText = ({ stretch, next }: { stretch: Stretch; next?: Stretch }): string => 
+export const acceptText = ({ stretch, next }: { stretch: Stretch; next?: Stretch }): string =>
   tr(`${stretch.name} is approved.${next ? ` Go on with: ${next.name}.` : ''}`, `${stretch.name} ist abgenommen.${next ? ` Weiter mit: ${next.name}.` : ''}`)
-
 
 export const ASK_H = 44
 const ASK_W = 84

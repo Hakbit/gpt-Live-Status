@@ -1,6 +1,9 @@
 import { expect, test } from 'claude-code/testing'
 import { CARDS, moved, orderIn } from './order'
 
+// The kit has it, but its types leave it out.
+declare const setTimeout: (run: (value?: unknown) => void, ms: number) => unknown
+
 const PANE = {
   plugin: 'live-status',
   component: 'Pane',
@@ -195,7 +198,7 @@ const withAgents = (on: any, clock: { at: number }) => {
   const spawned: string[] = []
   const filled: any[] = []
   engine(on, undefined, undefined, clock, store)
-  on('ui.panes', () => ({ value: [{ id: 'live-status' }] }))
+  on('ui.panes', () => ({ value: [{ id: 'live-status' }] }) as any)
   on('prompt.submit', (_: unknown, e: any) => ({ text: e.text }))
   on('prompt.read', () => ({ value: { text: '', cursor: 0 } }))
   on('prompt.fill', (_: unknown, e: any) => {
@@ -651,7 +654,7 @@ test('in English no German word is left on any surface, and the command changes 
     invalidated += 1
     return { value: undefined }
   })
-  on('ui.panes', () => ({ value: [{ id: 'live-status' }] }))
+  on('ui.panes', () => ({ value: [{ id: 'live-status' }] }) as any)
   on('ui.toast', () => ({ value: undefined }))
   on('ui.log', () => ({ value: undefined }))
   on('env.get', () => ({ value: undefined }))
@@ -791,4 +794,34 @@ test('a stored order is made whole, and hidden cards stay with their neighbours'
   expect(moved(CARDS, ['limits', 'agents', 'way'], 'way', 0)).toEqual(['way', 'limits', 'ask', 'agents', 'ideas', 'photo'])
   expect(moved(CARDS, ['limits', 'agents', 'way'], 'limits', 9)).toEqual(['ask', 'agents', 'ideas', 'photo', 'way', 'limits'])
   expect(moved(CARDS, ['limits', 'agents', 'way'], 'agents', 1)).toBe(CARDS)
+})
+
+test('an agent that ended unheard while the plugin reloaded is not shown at work for ever', async ($, on) => {
+  const clock = { at: 1000 }
+  withAgents(on, clock)
+  let listed: { id: string; status: string }[] = []
+  on('agent.list', () => ({ value: listed }) as any)
+  const start = { cwd: '/', surface: 'desktop', isInteractive: true } as const
+  await $.session.start(start)
+  await ($ as any).turn.start({ text: 'Los', turnId: 't1' })
+  const ids: string[] = []
+  for (const name of ['Alpha suchen', 'Beta suchen', 'Gamma suchen', 'Delta suchen']) ids.push((await spawn($, name, 'Explore')).agentId)
+  expect(new Set(ids).size).toBe(4)
+  expect(await shown($, 'desktop')).toContain('5 aktiv')
+
+  // One goes on, one is through, one failed, and one the session no longer knows.
+  listed = [{ id: ids[0]!, status: 'running' }, { id: ids[1]!, status: 'completed' }, { id: ids[2]!, status: 'failed' }]
+  clock.at = 60_000
+  await $.session.start(start)
+  const tree = await shown($, 'desktop')
+  expect(tree).toContain('2 aktiv')
+  expect(tree).toContain('Alpha suchen')
+  expect(tree).toMatch(/Beta suchen: fertig/)
+  expect(tree).toMatch(/Gamma suchen: fehler/)
+  expect(tree).not.toContain('Delta suchen')
+
+  // One that waits is still in the middle of its turn.
+  listed = [{ id: ids[0]!, status: 'waiting' }]
+  await ($ as any).turn.start({ text: 'Weiter', turnId: 't2' })
+  expect(await shown($, 'desktop')).toContain('Alpha suchen')
 })

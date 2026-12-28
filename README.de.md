@@ -22,6 +22,14 @@ claude plugin install live-status --marketplace kromminga15-prog/Claude-Live-Sta
 
 In der Desktop-App: **+** neben dem Eingabefeld → **Plugins** → **Add marketplace** → `kromminga15-prog/Claude-Live-Status` → **Add plugin**.
 
+## Neu in 1.9.1
+
+- Agenten bleiben im Panel nicht mehr „aktiv“ stehen, wenn sie während des Neuladens fertig werden.
+- Die Fahrplan-Datei wird seltener gesucht.
+- Seit 1.9.0 ist der Dateibaum (Reiter „Files“) nicht mehr dabei.
+
+Alle Änderungen: [CHANGELOG](CHANGELOG.md#deutsch). Aktualisieren: `claude plugin update live-status@claude-live-status`
+
 ## Was das Panel zeigt
 
 - **Nutzungslimit:** 5 Stunden und Woche, wann sie neu starten und ob sie bei deinem Tempo reichen.
