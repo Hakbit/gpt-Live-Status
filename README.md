@@ -1,5 +1,7 @@
 # Claude Live Status
 
+> **Matrix Codex fork:** for the standalone read-only Codex dashboard, see [Matrix Live Status for Codex](README-MATRIX.md). The original Claude extension documentation below remains unchanged.
+
 A side panel for Claude Code that shows who is working, on what, and how long it will take. In English and German. [Deutsche Anleitung](README.de.md)
 
 ![The panel with one agent and with a whole team at work](images/live-status.png)
